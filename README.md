@@ -10,7 +10,7 @@ brew install iclirius/tap/iclirius
 iclirius --version
 ```
 
-The formula installs the `1.0.0-rc.74` prerelease from the signed-by-checksum
+The formula installs the `1.0.0-rc.74` prerelease from the hash-verified
 offline bundle. Bundle SHA-256:
 `c29522a63da7d1029484ae88936f3de2346fd713453f0a7bd2b50db45f3e56f4`.
 Wheel SHA-256:
