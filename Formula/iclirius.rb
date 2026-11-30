@@ -1,31 +1,43 @@
 class Iclirius < Formula
-  desc "Local-first agent runtime with unified cluster task TUI"
+  desc "Local-first personal cognitive assistant"
   homepage "https://github.com/iclirius/iclirius-distribution"
-  url "https://github.com/iclirius/iclirius-distribution/releases/download/v1.0.0-rc.55/iclirius_openclaw-1.0.0rc55-py3-none-any.whl"
-  sha256 "47b17ba854ffe65745d7bca7b1b0a6da83bafba40acf6a913187a17ebb382f42"
-  license "MIT"
-
+  url "https://github.com/iclirius/iclirius-distribution/releases/download/v1.0.0-rc.74/iclirius-1.0.0-rc.74-macos-arm64.tar.gz"
+  version "1.0.0-rc.74"
+  sha256 "c29522a63da7d1029484ae88936f3de2346fd713453f0a7bd2b50db45f3e56f4"
   depends_on "python@3.14"
-  depends_on "ffmpeg" => :optional
 
   def install
-    venv = libexec/"venv"
-    system formula_opt_bin("python@3.14")/"python3.14", "-m", "venv", venv
-    system venv/"bin/pip", "install", "--upgrade", "pip"
-    wheel = buildpath/"iclirius_openclaw-1.0.0rc55-py3-none-any.whl"
-    cp cached_download, wheel
-    system venv/"bin/pip", "install", wheel
-    bin.install_symlink venv/"bin/iclirius"
-    bin.install_symlink venv/"bin/iclirius-tui"
-    bin.install_symlink venv/"bin/iclirius-tui-preview"
-    bin.install_symlink venv/"bin/iclirius-ha-shadow"
+    payload = buildpath/"iclirius-#{version}"
+    manager = payload/"release"/"manager.py"
+    wheel = payload/"iclirius_openclaw-1.0.0rc74-py3-none-any.whl"
+    root = var/"iclirius"
+    operation = if (root/"current").symlink?
+      "update"
+    else
+      "install"
+    end
+
+    system formula_opt_bin("python@3.14")/"python3.14", manager, operation,
+           "--root", root,
+           "--wheel", wheel,
+           "--sha256", "e0940bdd247de8c1902ded56ae452f1c2601a755086e9db2d2dbc6bb1a41c37c",
+           "--version", version,
+           "--lock", payload/"release"/"requirements.lock",
+           "--profile", payload/"release"/"daily-memory-disabled.env.example",
+           "--wheelhouse", payload/"release"/"wheelhouse"
+    bin.install_symlink root/"current"/"bin"/"iclirius"
+  end
+
+  def caveats
+    <<~EOS
+      This prepared profile keeps historical MEMORY, Telegram, Council,
+      WRITE/EXECUTE and external model escalation disabled. It does not
+      migrate production data. Review release limitations before enabling
+      any additional service or data store.
+    EOS
   end
 
   test do
-    assert_match "1.0.0-rc.55", shell_output("#{bin}/iclirius --version")
-    assert_path_exists bin/"iclirius-tui"
-    assert_path_exists bin/"iclirius-tui-preview"
-    assert_path_exists bin/"iclirius-ha-shadow"
-    system bin/"iclirius", "node", "status", "--json"
+    assert_match version.to_s, shell_output("#{bin}/iclirius --version")
   end
 end
